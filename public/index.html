@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>涼蔭余情 — メモ記事化</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Hiragino Mincho ProN', Georgia, serif;
+      background: #faf9f7;
+      color: #2c2c2c;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    .container { max-width: 800px; margin: 0 auto; }
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      color: #5a5a5a;
+      margin-bottom: 4px;
+    }
+    .tagline {
+      font-size: 0.8rem;
+      color: #999;
+      letter-spacing: 0.1em;
+      margin-bottom: 40px;
+    }
+    .card {
+      background: white;
+      border: 1px solid #e8e4df;
+      border-radius: 8px;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      color: #999;
+      margin-bottom: 10px;
+    }
+    .file-list {
+      list-style: none;
+      margin-bottom: 24px;
+    }
+    .file-list li {
+      padding: 12px 16px;
+      border: 1px solid #e8e4df;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: #5a5a5a;
+      transition: all 0.2s;
+      background: #faf9f7;
+    }
+    .file-list li:hover { border-color: #aaa; background: #f5f3f0; }
+    .file-list li.selected {
+      border-color: #7a9e7a;
+      background: #f4f8f4;
+      color: #2c2c2c;
+    }
+    .file-list-empty {
+      font-size: 0.85rem;
+      color: #999;
+      padding: 24px;
+      text-align: center;
+    }
+    .preview {
+      font-size: 0.85rem;
+      color: #5a5a5a;
+      line-height: 1.7;
+      background: #faf9f7;
+      border: 1px solid #e8e4df;
+      border-radius: 4px;
+      padding: 16px;
+      max-height: 150px;
+      overflow-y: auto;
+      margin-bottom: 24px;
+      display: none;
+      white-space: pre-wrap;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #2c2c2c;
+      color: #faf9f7;
+      border: none;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: #444; }
+    .btn:disabled { background: #ccc; cursor: not-allowed; }
+    .status {
+      font-size: 0.8rem;
+      color: #999;
+      text-align: center;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+    .step-indicator {
+      font-size: 0.8rem;
+      color: #7a9e7a;
+      text-align: center;
+      margin-top: 8px;
+      min-height: 20px;
+    }
+    .result-card {
+      background: white;
+      border: 1px solid #e8e4df;
+      border-radius: 8px;
+      padding: 32px;
+      display: none;
+    }
+    .result-card h2 {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      color: #999;
+      margin-bottom: 16px;
+      font-weight: 400;
+    }
+    .saved-files {
+      font-size: 0.75rem;
+      color: #7a9e7a;
+      margin-bottom: 16px;
+      line-height: 1.8;
+    }
+    .result-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      padding: 6px 16px;
+      border: 1px solid #e0dbd5;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: white;
+      color: #999;
+      transition: all 0.2s;
+    }
+    .tab.active { background: #2c2c2c; color: white; border-color: #2c2c2c; }
+    .result-text {
+      font-size: 0.95rem;
+      line-height: 1.9;
+      color: #2c2c2c;
+      white-space: pre-wrap;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    .copy-btn {
+      margin-top: 16px;
+      padding: 8px 20px;
+      background: white;
+      border: 1px solid #e0dbd5;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #5a5a5a;
+      letter-spacing: 0.1em;
+    }
+    .copy-btn:hover { background: #faf9f7; }
+    .load-more {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      background: white;
+      border: 1px solid #e0dbd5;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #999;
+      letter-spacing: 0.1em;
+      margin-bottom: 24px;
+      transition: all 0.2s;
+    }
+    .load-more:hover { background: #faf9f7; color: #5a5a5a; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>涼蔭余情</h1>
+    <p class="tagline">A quiet record of beautiful things noticed in passing</p>
+
+    <div class="card">
+      <label>KATORIELL_NOTE / Substack</label>
+      <ul class="file-list" id="fileList">
+        <li class="file-list-empty">読み込み中…</li>
+      </ul>
+      <button class="load-more" id="loadMoreBtn" onclick="loadMore()" style="display:none">もっと見る</button>
+
+      <div class="preview" id="preview"></div>
+
+      <button class="btn" id="processBtn" onclick="process()" disabled>記事化する</button>
+      <p class="status" id="status"></p>
+      <p class="step-indicator" id="stepIndicator"></p>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <h2>生成結果</h2>
+      <div class="saved-files" id="savedFiles"></div>
+      <div class="result-tabs" id="resultTabs"></div>
+      <div class="result-text" id="resultText"></div>
+      <button class="copy-btn" onclick="copyText()">コピー</button>
+    </div>
+  </div>
+
+  <script>
+    let sections = {};
+    let activeTab = '';
+    let selectedFile = null;
+    let currentPage = 0;
+
+    async function loadFileList() {
+      currentPage = 1;
+      document.getElementById('fileList').innerHTML = '';
+      await fetchPage(1);
+    }
+
+    async function loadMore() {
+      await fetchPage(currentPage + 1);
+    }
+
+    async function fetchPage(page) {
+      try {
+        const res = await fetch('/api/files?page=' + page);
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error);
+
+        currentPage = page;
+        const list = document.getElementById('fileList');
+
+        if (page === 1 && data.files.length === 0) {
+          list.innerHTML = '<li class="file-list-empty">メモファイルがありません</li>';
+          document.getElementById('loadMoreBtn').style.display = 'none';
+          return;
+        }
+
+        data.files.forEach(f => {
+          const li = document.createElement('li');
+          li.textContent = f.name.replace('.md', '');
+          li.onclick = () => selectFile(f, li);
+          list.appendChild(li);
+        });
+
+        document.getElementById('loadMoreBtn').style.display = data.hasMore ? 'block' : 'none';
+      } catch (e) {
+        document.getElementById('fileList').innerHTML =
+          '<li class="file-list-empty">読み込みエラー: ' + e.message + '</li>';
+      }
+    }
+
+    async function selectFile(file, li) {
+      document.querySelectorAll('.file-list li').forEach(el => el.classList.remove('selected'));
+      li.classList.add('selected');
+
+      const preview = document.getElementById('preview');
+      preview.style.display = 'block';
+      preview.textContent = '読み込み中…';
+
+      try {
+        const res = await fetch('/api/files/' + encodeURIComponent(file.name));
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error);
+
+        selectedFile = { name: file.name, content: data.content, filePath: data.filePath };
+        preview.textContent = data.content.slice(0, 300) + (data.content.length > 300 ? '…' : '');
+        document.getElementById('processBtn').disabled = false;
+        document.getElementById('status').textContent = '';
+      } catch (e) {
+        preview.textContent = 'エラー: ' + e.message;
+        selectedFile = null;
+        document.getElementById('processBtn').disabled = true;
+      }
+    }
+
+    function parseFullText(fullText) {
+      sections = {};
+      const summaryMatch = fullText.match(/## 要約\n([\s\S]*?)(?=## 下書き:|$)/);
+      if (summaryMatch) sections['要約'] = summaryMatch[1].trim();
+
+      const draftRegex = /## 下書き: (.+)\n([\s\S]*?)(?=## 下書き:|$)/g;
+      let m;
+      while ((m = draftRegex.exec(fullText)) !== null) {
+        sections[m[1].trim()] = m[2].trim();
+      }
+    }
+
+    function detectCurrentSection(fullText) {
+      const headers = [];
+      if (fullText.includes('## 要約')) headers.push('要約');
+      const draftHeaders = fullText.match(/## 下書き: .+/g);
+      if (draftHeaders) {
+        draftHeaders.forEach(h => headers.push(h.replace('## 下書き: ', '').trim()));
+      }
+      return headers;
+    }
+
+    function getCurrentSectionText(fullText, sectionName) {
+      if (sectionName === '要約') {
+        const after = fullText.split('## 要約\n').pop();
+        const beforeNext = after.split(/## 下書き:/)[0];
+        return beforeNext.trim();
+      }
+      const marker = '## 下書き: ' + sectionName + '\n';
+      const idx = fullText.indexOf(marker);
+      if (idx < 0) return '';
+      const after = fullText.slice(idx + marker.length);
+      const beforeNext = after.split(/## 下書き:/)[0];
+      return beforeNext.trim();
+    }
+
+    function buildTabs(names, active) {
+      const tabsEl = document.getElementById('resultTabs');
+      tabsEl.innerHTML = '';
+      names.forEach(name => {
+        const btn = document.createElement('button');
+        btn.className = 'tab' + (name === active ? ' active' : '');
+        btn.textContent = name === '要約' ? '要約' : name;
+        btn.onclick = () => showTab(name);
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function showTab(name) {
+      activeTab = name;
+      document.getElementById('resultText').textContent = sections[name] || '';
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.toggle('active', t.textContent === (name === '要約' ? '要約' : name));
+      });
+    }
+
+    async function process() {
+      if (!selectedFile) return;
+
+      const btn = document.getElementById('processBtn');
+      const status = document.getElementById('status');
+      const step = document.getElementById('stepIndicator');
+      const resultText = document.getElementById('resultText');
+      btn.disabled = true;
+      status.textContent = '生成中…';
+      step.textContent = '要約を作成中';
+      sections = {};
+      activeTab = '要約';
+
+      document.getElementById('resultCard').style.display = 'block';
+      document.getElementById('savedFiles').innerHTML = '';
+      document.getElementById('resultTabs').innerHTML = '';
+      resultText.textContent = '';
+      buildTabs(['要約'], '要約');
+
+      let fullText = '';
+      let knownSections = ['要約'];
+
+      try {
+        const res = await fetch('/api/process', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            content: selectedFile.content,
+            filePath: selectedFile.filePath
+          })
+        });
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop();
+
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            const data = JSON.parse(line.slice(6));
+
+            if (data.type === 'delta') {
+              fullText += data.text;
+
+              const detected = detectCurrentSection(fullText);
+              const lastSection = detected[detected.length - 1];
+
+              if (detected.length !== knownSections.length) {
+                knownSections = detected;
+                const draftCount = detected.length - 1;
+                if (draftCount > 0) {
+                  step.textContent = '下書き ' + draftCount + ' / ? — ' + lastSection;
+                }
+                buildTabs(detected, lastSection);
+                activeTab = lastSection;
+              }
+
+              resultText.textContent = getCurrentSectionText(fullText, activeTab);
+              resultText.scrollTop = resultText.scrollHeight;
+            }
+
+            if (data.type === 'done') {
+              parseFullText(fullText);
+              const names = Object.keys(sections);
+              const draftCount = names.length - 1;
+              buildTabs(names, names.length > 1 ? names[1] : names[0]);
+              showTab(names.length > 1 ? names[1] : names[0]);
+
+              step.textContent = '';
+              status.textContent = '完了！ — 要約1 + 下書き' + draftCount + '件';
+              btn.disabled = false;
+
+              if (data.savedFiles && data.savedFiles.length > 0) {
+                const filesEl = document.getElementById('savedFiles');
+                filesEl.innerHTML = data.savedFiles
+                  .map(f => '✓ ' + f.name)
+                  .join('<br>');
+              }
+            }
+
+            if (data.type === 'error') {
+              throw new Error(data.error);
+            }
+          }
+        }
+      } catch (e) {
+        status.textContent = 'エラー: ' + e.message;
+        step.textContent = '';
+        btn.disabled = false;
+      }
+    }
+
+    function copyText() {
+      navigator.clipboard.writeText(document.getElementById('resultText').textContent).then(() => {
+        const btn = document.querySelector('.copy-btn');
+        btn.textContent = 'コピーしました';
+        setTimeout(() => btn.textContent = 'コピー', 2000);
+      });
+    }
+
+    loadFileList();
+  </script>
+</body>
+</html>
